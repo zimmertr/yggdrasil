@@ -51,7 +51,7 @@ jobs:
       # container: the runner's home, mounted in, isn't its user's to write.
       - name: Run the chart's unit tests (helm-unittest)
         if: hashFiles(format('{0}/tests/**/*_test.yaml', inputs.chart)) != ''
-        uses: docker://helmunittest/helm-unittest:4.3.0-1.2.1@sha256:fed74186027b67cbed51e5d8609a1decd5306d8d34815a25a2cc05fe6627ef38
+        uses: docker://helmunittest/helm-unittest:4.3.2-1.3.0@sha256:417b0cd795f7448a0489d4434997b032074a8c89268abc35f37a334621dd224e
         env:
           HELM_CACHE_HOME: /tmp/helm
         with:

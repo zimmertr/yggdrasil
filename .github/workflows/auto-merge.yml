@@ -1,0 +1,49 @@
+name: auto-merge
+
+# The Dependabot auto-merge module: a patch or minor update Dependabot opens
+# merges itself once the caller's required checks pass. A major waits for
+# review. Since record 0056 the only PRs Dependabot opens are its security
+# updates, and most of those fix an indirect dependency, which Renovate never
+# proposes (record 0063). Decision records 0029 and 0068.
+#
+# The caller runs it on `pull_request` and passes its own merge token. That
+# token, not GITHUB_TOKEN, arms the merge, because a merge made with
+# GITHUB_TOKEN starts no `on: push` workflow, so the fix would merge without
+# releasing.
+on:
+  workflow_call:
+    secrets:
+      merge-token:
+        description: A token that can merge PRs in the caller's repo, stored as a Dependabot secret, because a run Dependabot starts can't read Actions secrets.
+        required: true
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    name: Auto-merge patch and minor updates
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The PR's author, not github.actor: the actor is whoever last triggered the
+    # run, and can be someone else re-running Dependabot's PR.
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    permissions:
+      pull-requests: read # fetch-metadata reads the PR and its commits
+    steps:
+      # A security update's commit names no update type, so the action works
+      # it out from the two versions in "Bumps X from A to B."
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ github.token }}
+
+      # Squash, the merge TJ's repos allow. GitHub completes it once the
+      # required checks pass and every conversation is resolved. The plain
+      # merge covers checks already green, where --auto is refused.
+      - name: Enable auto-merge
+        if: contains(fromJSON('["version-update:semver-patch", "version-update:semver-minor"]'), steps.metadata.outputs.update-type)
+        run: gh pr merge --auto --squash "$PR_URL" || gh pr merge --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.merge-token }}

@@ -182,6 +182,18 @@ When a PR closes, merged or not, deletes every Actions cache on its ref, `refs/p
 - A repo with no caches on the ref passes.
 - The caller sees `<caller job> / Delete caches`.
 
+### `auto-merge.yml`
+
+Arms squash auto-merge on a patch or minor update Dependabot opens, which since the move to Renovate is a security fix, most often for an indirect dependency. A major waits. No inputs. Records: [0029](architectural-decision-records/0029-auto-merge-module-takes-the-callers-token.md), [0068](architectural-decision-records/0068-dependabots-security-fixes-merge-themselves.md)
+
+| Secret | Does |
+|---|---|
+| `merge-token` | Required. A token that can merge PRs in the caller's repo. Store it as a Dependabot secret: a run Dependabot starts can't read Actions secrets |
+
+- The caller runs it on `pull_request` and grants `pull-requests: read`.
+- A PR whose checks are already green merges at once.
+- The caller sees `<caller job> / Auto-merge patch and minor updates`, skipped on any PR Dependabot didn't open.
+
 ## Actions
 
 The shell a module and another repo both need, as composite actions. A module calls one as `uses: $/actions/<name>`, at its own commit. Any other repo pins it like a module, `uses: zimmertr/yggdrasil/actions/<name>@<sha> # vX.Y.Z`, and Renovate moves it with the modules. Record: [0067](architectural-decision-records/0067-runner-tools-over-thin-actions.md)

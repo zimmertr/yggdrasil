@@ -1,6 +1,6 @@
 # 0063. Dependabot security updates stay on beside Renovate's vulnerability PRs, because only Dependabot fixes an indirect dependency
 
-- Status: Accepted
+- Status: Accepted. Superseded in part by 0068: a fix below a major merges itself, an indirect dependency's included
 - Date: 2026-11-21
 - Decider: TJ, 2026-11-21, in #133. Step 16 planned to turn Dependabot security updates off. Shown that only Dependabot fixes an indirect dependency, and that its duplicate of a Renovate fix closes itself: "Lets keep it on then."
 - Issues and PRs: #133, #135

@@ -1,6 +1,6 @@
 # 0053. The release module releases only from main's newest commit
 
-- Status: Accepted
+- Status: Accepted. Superseded in part by [0069](0069-release-reads-mains-head-again-before-the-tag.md): main's head is read again before the tag, and the 403 has a likely cause
 - Date: 2026-11-11
 - Decider: TJ, 2026-11-10, "Yes" to filing #58 with option A as its recommendation, then 2026-11-11: "start 58".
 - Issues and PRs: #58

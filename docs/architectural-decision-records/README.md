@@ -77,7 +77,7 @@ A new record that reverses an old one says `Supersedes NNNN` in its status line.
 | [0050](0050-imports-bring-repos-up-to-the-standard.md) | An import brings a repo up to the module's standard in the same apply, and a repo file may set `has_discussions` | 2026-11-10 | Accepted. Supersedes 0043 in part |
 | [0051](0051-org-settings-in-terraform.md) | Terraform manages each org's settings, the same on every org, with security on for its new repos and no drift report | 2026-11-10 | Accepted |
 | [0052](0052-images-go-to-ghcr-pinned-by-digest.md) | The release module pushes to GHCR with the job's token, and deploys pin the digest | 2026-11-10 | Accepted |
-| [0053](0053-release-only-from-mains-newest-commit.md) | The release module releases only from main's newest commit | 2026-11-11 | Accepted |
+| [0053](0053-release-only-from-mains-newest-commit.md) | The release module releases only from main's newest commit | 2026-11-11 | Accepted. Superseded in part by 0069 |
 | [0054](0054-release-module-pushes-the-charts.md) | The release module pushes Helm charts after the tag and before the deploy bumps, and a chart module checks them on PRs | 2026-11-11 | Accepted. Superseded in part by 0067 |
 | [0055](0055-one-shared-contributing-guide.md) | One shared `CONTRIBUTING.md` for every repo without its own, and a repo with its own process keeps its own | 2026-11-11 | Accepted. Supersedes 0038 and 0041 in part |
 | [0056](0056-one-renovate-preset-for-every-repo.md) | One Renovate preset holds the dependency rules, and every repo extends it | 2026-11-11 | Accepted. Supersedes 0003 and 0021, and 0023 in part. Superseded in part by 0062 and 0068 |
@@ -93,3 +93,4 @@ A new record that reverses an old one says `Supersedes NNNN` in its status line.
 | [0066](0066-releases-attest-images-and-charts.md) | A release attests every image and chart it pushes, and docker-build takes the release's images list | 2026-11-21 | Accepted. Superseded in part by 0067 |
 | [0067](0067-runner-tools-over-thin-actions.md) | A module uses the runner's own git, gh, docker and curl where a few lines do an upstream action's job | 2026-11-21 | Accepted. Supersedes 0020, and 0006, 0027, 0033, 0034, 0054, 0059, 0062 and 0066 in part |
 | [0068](0068-dependabots-security-fixes-merge-themselves.md) | Dependabot's security fixes below a major merge themselves, through the auto-merge module | 2026-12-07 | Accepted. Supersedes 0056 and 0063 in part, reinstates 0029 |
+| [0069](0069-release-reads-mains-head-again-before-the-tag.md) | The release module reads main's head again right before the tag | 2026-12-07 | Accepted. Supersedes 0053 in part |

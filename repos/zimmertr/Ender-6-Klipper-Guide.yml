@@ -1,4 +1,4 @@
-description: A guide for installing Klipper on a Creality Ender 6
+description: A step-by-step guide to installing Klipper on a Creality Ender-6
 required_checks:
   - PR Title / PR Title
   - Lint / actionlint

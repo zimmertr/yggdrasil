@@ -1,4 +1,4 @@
-description: A script to dynamically set the fan speed of a Supermicro X10 server
+description: Set a Supermicro X10 server's fan speed from its CPU temperature
 required_checks:
   - PR Title / PR Title
   - Lint / actionlint

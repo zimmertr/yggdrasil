@@ -1,4 +1,4 @@
-description: A collection of my Kubernetes Manifests managed by Kustomize & ArgoCD
+description: TJ's Kubernetes manifests
 topics:
   - argo-
   - argo-workflows

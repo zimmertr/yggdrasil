@@ -1,4 +1,4 @@
-description: A collection of my dotfiles that aren't significant enough to warrant their own repo.
+description: TJ's dotfiles for zsh, Vim, Git, iTerm2, Sublime Text and other macOS tools
 required_checks:
   - PR Title / PR Title
   - Lint / actionlint

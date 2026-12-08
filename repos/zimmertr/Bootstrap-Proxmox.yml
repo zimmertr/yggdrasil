@@ -1,4 +1,4 @@
-description: A collection of Ansible roles that apply common configuration changes to my personal Proxmox server
+description: Ansible roles that apply common configuration changes to a Proxmox VE server
 has_discussions: true
 required_checks:
   - PR Title / PR Title

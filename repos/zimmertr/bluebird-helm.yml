@@ -1,4 +1,4 @@
-description: Helm chart for Bluebird, published as an OCI artifact
+description: Helm chart for Bluebird, the Weather Window Finder
 required_checks:
   - Chart / Chart
   - PR Title / PR Title

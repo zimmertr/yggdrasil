@@ -1,4 +1,4 @@
-description: tjzimmerman.com as a 3D mountain world to run and climb through
+description: "tjzimmerman.com: A gamified portfolio website"
 required_checks:
   - Static Checks
   - Unit Tests

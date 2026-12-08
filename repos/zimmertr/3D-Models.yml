@@ -1,4 +1,4 @@
-description: A collection of 3D models I've designed and created with my 3D printer
+description: A collection of original 3D models, designed for 3D printing
 required_checks:
   - PR Title / PR Title
   - Lint / actionlint

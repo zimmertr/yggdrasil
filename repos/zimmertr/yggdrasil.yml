@@ -1,4 +1,4 @@
-description: Shared, versioned CI modules and the Terraform that manages my GitHub repos and orgs
+description: Shared, versioned CI modules and the Terraform that manages TJ's GitHub repos and orgs
 topics:
   - ci-cd
   - cloudflare

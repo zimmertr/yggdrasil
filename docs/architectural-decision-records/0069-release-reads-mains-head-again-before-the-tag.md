@@ -3,7 +3,7 @@
 - Status: Accepted. Supersedes [0053](0053-release-only-from-mains-newest-commit.md) in part: the check ran once, in `Version`, and the 403's cause was unknown
 - Date: 2026-12-07
 - Decider: TJ, 2026-12-07: "Figure it out.", then "Raise the PR" to the proposal to repeat the check in `Tag and Release`.
-- Issues and PRs: #58, #PRNUMBER
+- Issues and PRs: #58, #162
 - Cited in code as: record 0069, in `.github/workflows/release.yml`
 - Guide: [`docs/USAGE.md`](../USAGE.md#in-a-consuming-repo), [`docs/CONFIGURATION.md`](../CONFIGURATION.md#releaseyml)
 

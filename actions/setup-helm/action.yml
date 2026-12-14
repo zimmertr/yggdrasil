@@ -9,7 +9,7 @@ runs:
     - shell: bash
       env:
         # renovate: datasource=github-releases depName=helm/helm
-        HELM_VERSION: v4.3.2
+        HELM_VERSION: v4.3.3
       run: |
         cd "$RUNNER_TEMP"
         tarball="helm-${HELM_VERSION}-linux-amd64.tar.gz"

@@ -75,7 +75,8 @@ jobs:
         uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
         with:
           dockerfile: ${{ matrix.file || format('{0}/Dockerfile', matrix.context || '.') }}
-      - run: docker buildx create --use
+      # BuildKit from mirror.gcr.io: buildx would pull it from Docker Hub (record 0070).
+      - run: docker buildx create --use --driver-opt image=mirror.gcr.io/moby/buildkit:buildx-stable-1
       # The platform the cluster runs. Loaded into the runner's daemon so Trivy
       # can scan it and the smoke test can run it; nothing is pushed.
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0

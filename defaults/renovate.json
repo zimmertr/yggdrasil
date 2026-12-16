@@ -3,8 +3,12 @@
   "description": [
     "The dependency rules every repo of TJ's shares (zimmertr/yggdrasil record 0056). A repo extends this file and adds only its own rules.",
     "Every release waits seven days before it is proposed, so a compromised one has a week to be noticed and pulled. Security updates skip the wait.",
-    "A registry that gives no publish date (GHCR, Quay, ECR) can't be aged, so its updates don't wait: timestamp-optional. The default would hold them forever."
+    "A registry that gives no publish date (GHCR, Quay, ECR) can't be aged, so its updates don't wait: timestamp-optional. The default would hold them forever.",
+    "A Docker Hub image is pulled through mirror.gcr.io (record 0070). registryAliases makes Renovate look it up on Docker Hub, as docker.io/<name>, so it keeps Docker Hub's publish date and its wait, and the file keeps the mirror's name."
   ],
+  "registryAliases": {
+    "mirror.gcr.io": "docker.io"
+  },
   "extends": [
     "config:recommended",
     "helpers:pinGitHubActionDigests",
@@ -32,17 +36,17 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "These upstreams wait 30 days, not seven (record 0062). Each holds a write token or a deploy credential when it runs, or is thinly maintained, and the March 2026 trivy-action compromise showed what one bad tag can reach. A month leaves time for a compromise to be found and pulled. Trivy is pinned from Docker Hub, because a GHCR image has no publish date and would skip the wait.",
+      "description": "These upstreams wait 30 days, not seven (record 0062). Each holds a write token or a deploy credential when it runs, or is thinly maintained, and the March 2026 trivy-action compromise showed what one bad tag can reach. A month leaves time for a compromise to be found and pulled. Trivy is pinned from Docker Hub through mirror.gcr.io, because a GHCR image has no publish date and would skip the wait. A mirrored image is matched by the Docker Hub name the alias above looks it up by.",
       "matchPackageNames": [
         "dflook/terraform-plan",
         "dflook/terraform-apply",
         "aquasecurity/trivy-action",
-        "aquasec/trivy",
+        "docker.io/aquasec/trivy",
         "ghcr.io/aquasecurity/trivy",
         "docker/build-push-action",
-        "tonistiigi/binfmt",
+        "docker.io/tonistiigi/binfmt",
         "mikefarah/yq",
-        "dagandersen/argocd-diff-preview",
+        "docker.io/dagandersen/argocd-diff-preview",
         "Mastercard/restapi",
         "integrations/github"
       ],
@@ -58,7 +62,8 @@
     {
       "description": "Python numbers its yearly, breaking releases as minors (3.14 to 3.15), so a Python minor waits for TJ like a major. A patch (3.14.1 to 3.14.2) still merges itself.",
       "matchDepNames": [
-        "python"
+        "python",
+        "mirror.gcr.io/library/python"
       ],
       "matchUpdateTypes": [
         "minor"
@@ -68,7 +73,7 @@
     {
       "description": "helm-unittest's image tags join the Helm version and the plugin's, as 4.3.0-1.2.1. Docker versioning takes the part after the hyphen as a fixed suffix and would never offer the plugin's updates. Here the plugin's major is the major, so a new one waits for TJ like any major, then Helm's minor and patch and the plugin's minor and patch are compared in turn. Helm's major is the compatibility: a Helm 5 tag comes with the Helm 5 move in actions/setup-helm, not on its own (record 0060).",
       "matchPackageNames": [
-        "helmunittest/helm-unittest"
+        "docker.io/helmunittest/helm-unittest"
       ],
       "versioning": "regex:^(?<compatibility>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<major>\\d+)\\.(?<build>\\d+)\\.(?<revision>\\d+)$"
     }

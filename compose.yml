@@ -1,9 +1,11 @@
-# The tool images every make target runs in, pinned by tag and digest. They
+# The tool images every make target runs in, pinned by tag and digest. A
+# Docker Hub image is pulled through mirror.gcr.io, Google's cache of it, so a
+# Docker Hub outage or rate limit doesn't fail the checks (record 0070). They
 # live here, not in the Makefile, so Renovate's docker-compose updates can
 # move them. CI runs the same targets, so local and CI runs use one image set.
 services:
   actionlint:
-    image: rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+    image: mirror.gcr.io/rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
     volumes:
       - .:/repo
     working_dir: /repo
@@ -19,7 +21,7 @@ services:
       - GH_TOKEN
 
   semgrep:
-    image: semgrep/semgrep:1.188.0@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8
+    image: mirror.gcr.io/semgrep/semgrep:1.188.0@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8
     volumes:
       - .:/repo
     working_dir: /repo
@@ -30,7 +32,7 @@ services:
   # `make shellcheck` and the lint module's job run the same one. With no
   # script found, nothing runs and it passes.
   shellcheck:
-    image: koalaman/shellcheck-alpine:v0.12.0@sha256:6c27438a73fe4eefccc8ec6043f212f3fa13c29d7588abc24338ecd11c4245dd
+    image: mirror.gcr.io/koalaman/shellcheck-alpine:v0.12.0@sha256:6c27438a73fe4eefccc8ec6043f212f3fa13c29d7588abc24338ecd11c4245dd
     volumes:
       - .:/repo
     working_dir: /repo
@@ -54,14 +56,14 @@ services:
     working_dir: /repo
 
   lychee:
-    image: lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d
+    image: mirror.gcr.io/lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d
     volumes:
       - .:/repo
     working_dir: /repo
 
   # The terraform module's fmt, validate and test (decision record 0042).
   terraform:
-    image: hashicorp/terraform:1.17.3@sha256:6d6999dfef9c3b8c2e2b34bd13cd8c5f856b17565933d505c62add4893891a0f
+    image: mirror.gcr.io/hashicorp/terraform:1.17.3@sha256:6d6999dfef9c3b8c2e2b34bd13cd8c5f856b17565933d505c62add4893891a0f
     volumes:
       - .:/repo
     working_dir: /repo
@@ -77,17 +79,18 @@ services:
       - .:/repo
     working_dir: /repo
 
-  # Docker Hub, not GHCR: only Docker Hub gives Renovate a publish date, so
-  # only there can Trivy's 30-day wait hold (record 0062). Same image.
+  # Docker Hub's image through the mirror, not GHCR's: Renovate reads only
+  # Docker Hub's publish dates, so only there can Trivy's 30-day wait hold
+  # (records 0062, 0070). Same image.
   trivy:
-    image: aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+    image: mirror.gcr.io/aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
     volumes:
       - .:/repo
     working_dir: /repo
 
   # Debian, not Alpine: BusyBox's grep has no --include or --exclude-dir.
   shell:
-    image: debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+    image: mirror.gcr.io/library/debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
     volumes:
       - .:/repo
     working_dir: /repo

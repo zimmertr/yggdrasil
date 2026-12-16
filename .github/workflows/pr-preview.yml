@@ -69,7 +69,8 @@ jobs:
               labels: ['create pr container'],
             })
 
-      - run: docker buildx create --use
+      # BuildKit from mirror.gcr.io: buildx would pull it from Docker Hub (record 0070).
+      - run: docker buildx create --use --driver-opt image=mirror.gcr.io/moby/buildkit:buildx-stable-1
       - env:
           GH_TOKEN: ${{ github.token }}
         run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin

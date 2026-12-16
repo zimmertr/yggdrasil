@@ -163,11 +163,12 @@ jobs:
           persist-credentials: false
       # Emulates arm64 and any other platform the runner can't run natively.
       - env:
-          # renovate: datasource=docker depName=tonistiigi/binfmt
+          # renovate: datasource=docker depName=mirror.gcr.io/tonistiigi/binfmt
           BINFMT: latest@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
-        run: docker run --rm --privileged "tonistiigi/binfmt:${BINFMT}" --install all
-      # The docker-container builder, which the attestations need.
-      - run: docker buildx create --use
+        run: docker run --rm --privileged "mirror.gcr.io/tonistiigi/binfmt:${BINFMT}" --install all
+      # The docker-container builder, which the attestations need, with
+      # BuildKit from mirror.gcr.io: buildx would pull it from Docker Hub (record 0070).
+      - run: docker buildx create --use --driver-opt image=mirror.gcr.io/moby/buildkit:buildx-stable-1
       - if: ${{ !inputs.dry-run }}
         env:
           GH_TOKEN: ${{ github.token }}

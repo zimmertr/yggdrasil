@@ -72,11 +72,19 @@ Uses: the images the release module pushes, at `ghcr.io/<owner>/<name>` (#9). Re
 
 ## Docker Hub
 
-Uses: pulls only, of the tool images `compose.yml` pins from it, such as `aquasec/trivy`. Nothing has been pushed since 2026-11-11, when Bluebird's images and chart moved to GHCR, the last after #9. The tags pushed before then stay, because older chart versions name them.
+Uses: none directly. Its images are pulled through `mirror.gcr.io`, and Renovate reads their tags and publish dates from it. Nothing has been pushed since 2026-11-11, when Bluebird's images and chart moved to GHCR, the last after #9. The tags pushed before then stay, because older chart versions name them. Record: [0070](architectural-decision-records/0070-docker-hub-images-come-through-mirror-gcr-io.md)
 
 - Limits: [Docker Hub usage and limits](https://docs.docker.com/docker-hub/usage/).
 - Terms: [Docker Terms of Service](https://www.docker.com/legal/docker-terms-service/).
 - Provider: [`docker/docker`](https://registry.terraform.io/providers/docker/docker/latest/docs).
+- 2026-12-16, from about 20:26 UTC: every zimmertr/bluebird job that pulled from Docker Hub on GitHub's runners failed within seconds, first with "authentication required - incorrect username or password", then with "429 Too Many Requests" from `https://auth.docker.io/token`. Re-runs ten and fifteen minutes later failed the same way. GitHub's status page showed nothing wrong.
+
+## mirror.gcr.io
+
+Uses: every Docker Hub image a repo pins, the tool images in `compose.yml` and BuildKit among them. Record: [0070](architectural-decision-records/0070-docker-hub-images-come-through-mirror-gcr-io.md)
+
+- Terms: [Pull cached Docker Hub images](https://cloud.google.com/artifact-registry/docs/pull-cached-dockerhub-images).
+- 2026-12-16, anonymous manifest requests: it served every digest the repos pinned from Docker Hub, official images and user repos alike, with no login. Its `python:3.15-slim`, `python:3.15-alpine` and `postgres:19-alpine` tags had Docker Hub's digests.
 
 Quirks, found in #3 with the throwaway repo `zimmertr/yggdrasil-probe`:
 

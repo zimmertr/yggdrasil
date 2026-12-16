@@ -17,7 +17,7 @@ To add a public hostname, add it to `terraform.tfvars` in a PR and merge it. clo
 To read an output for its secret, from the repo's root:
 
 ```bash
-docker run --rm -it -v "$PWD:/w" -w /w/terraform/cloudflare --entrypoint sh hashicorp/terraform:1.17.1 -c \
+docker run --rm -it -v "$PWD:/w" -w /w/terraform/cloudflare --entrypoint sh mirror.gcr.io/hashicorp/terraform:1.17.1 -c \
   'terraform login && terraform init -input=false > /dev/null && terraform output -raw tunnel_token'
 ```
 

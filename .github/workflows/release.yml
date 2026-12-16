@@ -163,11 +163,12 @@ jobs:
           persist-credentials: false
       # Emulates arm64 and any other platform the runner can't run natively.
       - env:
-          # renovate: datasource=docker depName=tonistiigi/binfmt
+          # renovate: datasource=docker depName=mirror.gcr.io/tonistiigi/binfmt
           BINFMT: latest@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
-        run: docker run --rm --privileged "tonistiigi/binfmt:${BINFMT}" --install all
-      # The docker-container builder, which the attestations need.
-      - run: docker buildx create --use
+        run: docker run --rm --privileged "mirror.gcr.io/tonistiigi/binfmt:${BINFMT}" --install all
+      # The docker-container builder, which the attestations need, with
+      # BuildKit from mirror.gcr.io: buildx would pull it from Docker Hub (record 0070).
+      - run: docker buildx create --use --driver-opt image=mirror.gcr.io/moby/buildkit:buildx-stable-1
       - if: ${{ !inputs.dry-run }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -206,7 +207,9 @@ jobs:
             APP_COMMIT=${{ github.sha }}
             APP_BUILT_AT=${{ steps.name.outputs.created }}
           provenance: mode=max
-          sbom: true
+          # The SBOM, with its scanner from mirror.gcr.io: `sbom: true` would
+          # pull it from Docker Hub (record 0070).
+          attests: type=sbom,generator=mirror.gcr.io/docker/buildkit-syft-scanner:stable-1
           cache-from: ${{ matrix.cache && 'type=gha' || '' }}
           cache-to: ${{ matrix.cache && 'type=gha,mode=max' || '' }}
       # GitHub's signed build provenance for the pushed index, kept by GitHub
@@ -371,13 +374,11 @@ jobs:
           DIGEST=$(docker buildx imagetools inspect "$IMAGE" --format '{{.Manifest.Digest}}')
           echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
       - if: ${{ !inputs.dry-run && steps.chart.outputs.pushed == 'false' && matrix.digest-set != '' }}
-        uses: mikefarah/yq@f2944b823f84906a127dbd29e4c2a3e60c4e550e # v4.54.3
         env:
           DIGEST: ${{ steps.digest.outputs.digest }}
           FILE: ${{ matrix.chart }}/values.yaml
           SET: ${{ matrix.digest-set }}
-        with:
-          cmd: yq -i "$SET = strenv(DIGEST)" "$FILE" && yq -e "($SET) == strenv(DIGEST)" "$FILE"
+        run: yq -i "$SET = strenv(DIGEST)" "$FILE" && yq -e "($SET) == strenv(DIGEST)" "$FILE"
       # --dependency-update fetches the chart's dependencies from the
       # repositories its Chart.yaml names, with no `helm repo add`. A chart
       # with an image ships the app this release built, so its appVersion is
@@ -444,16 +445,14 @@ jobs:
           repository: ${{ matrix.repo }}
           token: ${{ secrets.deploy-token }}
           persist-credentials: false
-      # yq's own action, its image pinned by digest. -e fails the step when the
-      # path matches nothing, which would otherwise pass for a deploy already
-      # at this version.
-      - uses: mikefarah/yq@f2944b823f84906a127dbd29e4c2a3e60c4e550e # v4.54.3
-        env:
+      # The runner's own yq: the action's image comes from Docker Hub (record
+      # 0070). -e fails the step when the path matches nothing, which would
+      # otherwise pass for a deploy already at this version.
+      - env:
           VERSION: ${{ needs.version.outputs.version }}
           FILE: ${{ matrix.file }}
           SET: ${{ matrix.set }}
-        with:
-          cmd: yq -i "$SET = strenv(VERSION)" "$FILE" && yq -e "($SET) == strenv(VERSION)" "$FILE"
+        run: yq -i "$SET = strenv(VERSION)" "$FILE" && yq -e "($SET) == strenv(VERSION)" "$FILE"
       # The digest pins what the deploy runs, since a GHCR tag can be moved by
       # hand (record 0052). Read after the push, before anything points at it.
       - id: digest
@@ -464,13 +463,11 @@ jobs:
           DIGEST=$(docker buildx imagetools inspect "$IMAGE" --format '{{.Manifest.Digest}}')
           echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
       - if: matrix.digest-set != ''
-        uses: mikefarah/yq@f2944b823f84906a127dbd29e4c2a3e60c4e550e # v4.54.3
         env:
           DIGEST: ${{ steps.digest.outputs.digest }}
           FILE: ${{ matrix.file }}
           SET: ${{ matrix.digest-set }}
-        with:
-          cmd: yq -i "$SET = strenv(DIGEST)" "$FILE" && yq -e "($SET) == strenv(DIGEST)" "$FILE"
+        run: yq -i "$SET = strenv(DIGEST)" "$FILE" && yq -e "($SET) == strenv(DIGEST)" "$FILE"
       # Does nothing when the file already holds this version.
       - id: pr
         uses: $/actions/open-pr
@@ -522,21 +519,17 @@ jobs:
           token: ${{ secrets.deploy-token }}
           persist-credentials: false
       - if: steps.check.outputs.moved == 'true'
-        uses: mikefarah/yq@f2944b823f84906a127dbd29e4c2a3e60c4e550e # v4.54.3
         env:
           VERSION: ${{ needs.version.outputs.version }}
           FILE: ${{ matrix.file }}
           SET: ${{ matrix.set }}
-        with:
-          cmd: yq -i "$SET = strenv(VERSION)" "$FILE" && yq -e "($SET) == strenv(VERSION)" "$FILE"
+        run: yq -i "$SET = strenv(VERSION)" "$FILE" && yq -e "($SET) == strenv(VERSION)" "$FILE"
       - if: steps.check.outputs.moved == 'true' && matrix.digest-set != ''
-        uses: mikefarah/yq@f2944b823f84906a127dbd29e4c2a3e60c4e550e # v4.54.3
         env:
           DIGEST: ${{ steps.digest.outputs.digest }}
           FILE: ${{ matrix.file }}
           SET: ${{ matrix.digest-set }}
-        with:
-          cmd: yq -i "$SET = strenv(DIGEST)" "$FILE" && yq -e "($SET) == strenv(DIGEST)" "$FILE"
+        run: yq -i "$SET = strenv(DIGEST)" "$FILE" && yq -e "($SET) == strenv(DIGEST)" "$FILE"
       - id: retry
         if: steps.check.outputs.moved == 'true'
         uses: $/actions/open-pr

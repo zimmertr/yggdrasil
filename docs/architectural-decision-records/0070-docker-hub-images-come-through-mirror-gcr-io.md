@@ -14,7 +14,7 @@ On 2026-12-16 from about 20:26 UTC, every Bluebird job that pulled from Docker H
 ## Decision
 
 - Every image a repo pins from Docker Hub is named `mirror.gcr.io/<name>`, and an official image `mirror.gcr.io/library/<name>`, with the same tag and digest as before. That holds for Dockerfiles, compose files, Makefiles, scripts and workflows, local-only tools included.
-- The docker-build, pr-preview and release modules start BuildKit as `mirror.gcr.io/moby/buildkit:buildx-stable-1`, the tag buildx pulls from Docker Hub by default.
+- The docker-build, pr-preview and release modules start BuildKit as `mirror.gcr.io/moby/buildkit:buildx-stable-1`, the tag buildx pulls from Docker Hub by default, and the release module's SBOM runs `mirror.gcr.io/docker/buildkit-syft-scanner:stable-1`, the scanner `sbom: true` pulls from Docker Hub.
 - `defaults/renovate.json` holds `registryAliases: {"mirror.gcr.io": "docker.io"}`. Renovate looks a mirrored image up as `docker.io/<name>`, so it reads Docker Hub's tags and publish dates and every wait still holds. A rule that names a mirrored image matches that `docker.io/` name, or the `mirror.gcr.io/` name with `matchDepNames`.
 - No CI job logs in to Docker Hub.
 - An image whose publisher ships it only outside Docker Hub (GHCR, Quay, MCR) stays where it is.

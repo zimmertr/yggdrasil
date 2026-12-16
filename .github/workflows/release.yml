@@ -207,7 +207,9 @@ jobs:
             APP_COMMIT=${{ github.sha }}
             APP_BUILT_AT=${{ steps.name.outputs.created }}
           provenance: mode=max
-          sbom: true
+          # The SBOM, with its scanner from mirror.gcr.io: `sbom: true` would
+          # pull it from Docker Hub (record 0070).
+          attests: type=sbom,generator=mirror.gcr.io/docker/buildkit-syft-scanner:stable-1
           cache-from: ${{ matrix.cache && 'type=gha' || '' }}
           cache-to: ${{ matrix.cache && 'type=gha,mode=max' || '' }}
       # GitHub's signed build provenance for the pushed index, kept by GitHub

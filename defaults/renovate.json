@@ -45,7 +45,6 @@
         "ghcr.io/aquasecurity/trivy",
         "docker/build-push-action",
         "docker.io/tonistiigi/binfmt",
-        "mikefarah/yq",
         "docker.io/dagandersen/argocd-diff-preview",
         "Mastercard/restapi",
         "integrations/github"

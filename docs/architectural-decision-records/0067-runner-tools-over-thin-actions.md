@@ -1,6 +1,6 @@
 # 0067. A module uses the runner's own git, gh, docker and curl where a few lines do an upstream action's job
 
-- Status: Accepted. Supersedes 0020, and 0006, 0027, 0033, 0034, 0054, 0059, 0062 and 0066 in part
+- Status: Accepted. Supersedes 0020, and 0006, 0027, 0033, 0034, 0054, 0059, 0062 and 0066 in part. Superseded in part by 0070
 - Date: 2026-11-21
 - Decider: TJ, 2026-11-21: "Do some only really exist as dependencies because I was so stern about not writing any scripts in CI? Can any be entirely replaced with just a handful of shell, python, etc commands?", then "Yes, but you need to makes sure the shell code is clean and optomizes for human readability and isn't full of ai code comment spam"
 - Issues and PRs: #133, #145

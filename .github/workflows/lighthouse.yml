@@ -70,7 +70,7 @@ jobs:
           curl -fsS --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null "http://localhost:${PORT}${HEALTH_PATH}"
       # The reports land in the run's artifacts, so a failure can be read.
       # Nothing is uploaded off GitHub.
-      - uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # 12.6.2
+      - uses: treosh/lighthouse-ci-action@f7e634c1119b73c70851271c2182a2be93d762a1 # 13.8.0
         with:
           configPath: ${{ inputs.config }}
           uploadArtifacts: true

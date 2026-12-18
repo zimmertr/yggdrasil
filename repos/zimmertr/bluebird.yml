@@ -17,6 +17,8 @@ required_checks:
   - Planet Fill
   - Docker Build / Docker Build (zimmertr/bluebird)
   - Docker Build / Docker Build (zimmertr/bluebird-fill)
+  - Image Check / Image Check (zimmertr/bluebird)
+  - Image Check / Image Check (zimmertr/bluebird-fill)
   - Dependency Review / Dependency Review
   - PR Title / PR Title
   - Lint / actionlint

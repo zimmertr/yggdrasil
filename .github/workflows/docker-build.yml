@@ -9,6 +9,10 @@ name: docker-build
 # ignores `platforms`, since a PR builds linux/amd64 only. Decision records
 # 0030, 0034, 0060, 0066 and 0067.
 #
+# A caller whose later jobs load the image can call it twice, with `phase:
+# build` and then `phase: check`, because `needs:` on a reusable workflow waits
+# for every job in it. Those jobs then start at the upload, beside the checks.
+#
 # The caller runs it on `pull_request` and grants `contents: read` and
 # `pull-requests: write`, for the sticky scan comments.
 on:
@@ -33,12 +37,20 @@ on:
         description: Save each image as the artifact `<name>-image`, holding `<name>-image.tar`, where `<name>` is the image's last path segment, lowercased (`trailhead-web` for `zimmertr/trailhead-web`), for the caller's later jobs to load.
         type: boolean
         default: false
+      phase:
+        description: >-
+          `all` does everything in one job. `build` stops after the lint, the
+          build and the upload, and needs `upload-image: true`. `check` loads
+          that artifact and runs the scan, the structure test and the gate,
+          from a job with `needs:` on the `build` one.
+        type: string
+        default: all
 
 permissions: {}
 
 jobs:
   docker-build:
-    name: Docker Build (${{ matrix.image }})
+    name: ${{ inputs.phase == 'check' && 'Image Check' || 'Docker Build' }} (${{ matrix.image }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -54,7 +66,7 @@ jobs:
           persist-credentials: false
       # A caller with its own trivy.yaml uses it. Otherwise the module's
       # default, read at the commit the caller pinned (records 0006, 0022).
-      - if: hashFiles('trivy.yaml') == ''
+      - if: inputs.phase != 'build' && hashFiles('trivy.yaml') == ''
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
@@ -72,14 +84,17 @@ jobs:
           echo "image=${NAME,,}:pr-scan" >> "$GITHUB_OUTPUT"
 
       - name: Lint Dockerfile
+        if: inputs.phase != 'check'
         uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
         with:
           dockerfile: ${{ matrix.file || format('{0}/Dockerfile', matrix.context || '.') }}
       # BuildKit from mirror.gcr.io: buildx would pull it from Docker Hub (record 0070).
-      - run: docker buildx create --use --driver-opt image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+      - if: inputs.phase != 'check'
+        run: docker buildx create --use --driver-opt image=mirror.gcr.io/moby/buildkit:buildx-stable-1
       # The platform the cluster runs. Loaded into the runner's daemon so Trivy
       # can scan it and the smoke test can run it; nothing is pushed.
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      - if: inputs.phase != 'check'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ${{ matrix.context || '.' }}
           file: ${{ matrix.file || '' }}
@@ -91,12 +106,12 @@ jobs:
           cache-from: ${{ matrix.cache && 'type=gha' || '' }}
           cache-to: ${{ matrix.cache && 'type=gha,mode=max' || '' }}
 
-      - if: inputs.upload-image
+      - if: inputs.upload-image && inputs.phase != 'check'
         env:
           IMAGE: ${{ steps.names.outputs.image }}
           NAME: ${{ steps.names.outputs.name }}
         run: docker save "$IMAGE" -o "$RUNNER_TEMP/${NAME}-image.tar"
-      - if: inputs.upload-image
+      - if: inputs.upload-image && inputs.phase != 'check'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.names.outputs.name }}-image
@@ -105,16 +120,28 @@ jobs:
           # The layers are already compressed.
           compression-level: 1
 
+      - if: inputs.phase == 'check'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ steps.names.outputs.name }}-image
+          path: ${{ runner.temp }}
+      - if: inputs.phase == 'check'
+        env:
+          NAME: ${{ steps.names.outputs.name }}
+        run: docker load -i "$RUNNER_TEMP/${NAME}-image.tar"
+
       # Fixable only: distributions ship CVEs upstream hasn't patched, which
       # nobody can act on. Every severity, for the comment.
       - name: Scan image (Trivy)
+        if: inputs.phase != 'build'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ steps.names.outputs.image }}
           output: trivy.txt
           ignore-unfixed: true
           trivy-config: ${{ hashFiles('trivy.yaml') != '' && 'trivy.yaml' || '.yggdrasil/defaults/trivy.yaml' }}
-      - env:
+      - if: inputs.phase != 'build'
+        env:
           PR_SHA: ${{ github.event.pull_request.head.sha }}
           NAME: ${{ steps.names.outputs.name }}
         run: |
@@ -130,7 +157,7 @@ jobs:
           cat scan-comment.md >> "$GITHUB_STEP_SUMMARY"
       # Edited in place on every push. Skipped for Dependabot: its runs get a
       # read-only token, so the step summary above is its only surface.
-      - if: github.event.pull_request.user.login != 'dependabot[bot]'
+      - if: inputs.phase != 'build' && github.event.pull_request.user.login != 'dependabot[bot]'
         uses: $/actions/sticky-comment
         with:
           header: image-scan-${{ steps.names.outputs.name }}
@@ -140,7 +167,7 @@ jobs:
       # 0060). The step gets the runner's Docker socket, so it finds the image
       # loaded above.
       - name: Test the built image (container-structure-test)
-        if: matrix.structure-test
+        if: inputs.phase != 'build' && matrix.structure-test
         uses: docker://ghcr.io/googlecontainertools/container-structure-test:1.22.1@sha256:710da3ca8ed29a42423315592f74f02df4e3d2ba19f1df7257bd481ea75ba5aa
         with:
           entrypoint: /ko-app/container-structure-test
@@ -149,6 +176,7 @@ jobs:
       # The gate, after the comment so a red run still explains itself. The
       # same scan again, from the first run's cache.
       - name: Fail on fixable Critical or High vulnerabilities (Trivy)
+        if: inputs.phase != 'build'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ steps.names.outputs.image }}

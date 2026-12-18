@@ -92,12 +92,14 @@ On a PR, for each image in the list, one matrix job: hadolint, then the `linux/a
 | `images` | none, required | The release module's `images` list, such as `[{"image": "zimmertr/trailhead-web", "file": "web/Dockerfile", "structure-test": "web/structure-test.yaml"}]`. It reads `image`, `context`, `file` and `cache` as the release does, and `structure-test`, a [container-structure-test](https://github.com/GoogleContainerTools/container-structure-test) file from the repo root, run against that image: commands and their output, files, metadata. `platforms` is ignored, since a PR builds `linux/amd64` only |
 | `build-args` | `''` | Build arguments for every image, one `KEY=value` per line |
 | `upload-image` | `false` | Saves each image as the artifact `<name>-image`, holding `<name>-image.tar`, for later jobs to `docker load`. `<name>` is the image's last path segment, lowercased: `trailhead-web` for `zimmertr/trailhead-web`. Loaded, the image is `<name>:pr-scan` |
+| `phase` | `all` | `all` does everything in one job. `build` stops after the lint, the build and the upload, and needs `upload-image: true`. `check` loads that artifact and runs the scan, the comment, the structure test and the gate |
 
 - The caller runs it on `pull_request` and grants `contents: read` and `pull-requests: write`.
+- A caller with jobs that load the image can call the module twice with the same `images`: `phase: build`, then `phase: check` in a job with `needs:` on the first. The other jobs `needs:` the first call too, so they start at the upload and run beside the checks. `needs:` on a single `all` call waits for the scan.
 - A `trivy.yaml` at the caller's root is used. Without one, the module reads `defaults/trivy.yaml`.
 - `actions/sticky-comment` keeps one scan comment per image per PR (header `image-scan-<name>`). Dependabot's PRs get the step summary instead, since their token is read-only.
 - container-structure-test can't run a container read-only or with no network, or wait on a running process. A check that needs one goes to TJ before any shell is written for it.
-- The caller sees `<caller job> / Docker Build (<image>)`, one check per image.
+- The caller sees `<caller job> / Docker Build (<image>)`, one check per image, and `<caller job> / Image Check (<image>)` from a `check` call. The gate is in the second, so a caller that splits the module requires both.
 
 ### `chart.yml`
 

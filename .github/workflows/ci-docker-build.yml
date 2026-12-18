@@ -33,3 +33,29 @@ jobs:
          {"image": "zimmertr/yggdrasil-test-file", "context": "tests/docker-build", "file": "tests/docker-build/Dockerfile"}]
       build-args: MESSAGE=hello
       upload-image: true
+
+  # The same module in two calls, as a caller whose other jobs load the image
+  # makes them. An image name of its own, because a run holds one artifact per
+  # name.
+  build-phase:
+    name: Build Phase Test
+    uses: $/.github/workflows/docker-build.yml
+    permissions:
+      contents: read
+      pull-requests: write # the module's job asks for it in every phase
+    with:
+      images: &phased '[{"image": "zimmertr/yggdrasil-test-phased", "context": "tests/docker-build", "structure-test": "tests/docker-build/structure-test.yaml"}]'
+      build-args: MESSAGE=hello
+      upload-image: true
+      phase: build
+
+  check-phase:
+    name: Check Phase Test
+    needs: build-phase
+    uses: $/.github/workflows/docker-build.yml
+    permissions:
+      contents: read
+      pull-requests: write # the module's sticky scan comment
+    with:
+      images: *phased
+      phase: check

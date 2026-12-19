@@ -1,4 +1,4 @@
-description: TJ's Kubernetes manifests
+description: Kustomizations, Helm configs, and Kubernetes manifests managed by Argo CD/Rollouts for various personal and open source projects
 topics:
   - argo-
   - argo-workflows

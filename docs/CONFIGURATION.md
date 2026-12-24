@@ -59,16 +59,19 @@ Fails a PR whose title isn't `type(scope): summary` with a type from `actions/ve
 
 ### `lint.yml`
 
-actionlint, with shellcheck on every `run:`; zizmor's pedantic audits over the caller's workflows, actions and `dependabot.yml`; Semgrep's registry rule that a Dockerfile `FROM` with a tag carries a digest too; shellcheck over every script file; and a docs check of the caller's Markdown. All five run in the images `compose.yml` pins, read at the commit the caller pinned, so a new tool version reaches a caller with its next pin bump. No inputs. Record: [0037](architectural-decision-records/0037-lint-module.md)
+actionlint, with shellcheck on every `run:`; zizmor's pedantic audits over the caller's workflows, actions and `dependabot.yml`; Semgrep's registry rule that a Dockerfile `FROM` with a tag carries a digest too; shellcheck over every script file; ansible-lint in a repo that has Ansible; and a docs check of the caller's Markdown. All six run in the images `compose.yml` pins, read at the commit the caller pinned, so a new tool version reaches a caller with its next pin bump. No inputs. Record: [0037](architectural-decision-records/0037-lint-module.md)
 
 - The caller runs it on `pull_request` and grants `contents: read`.
 - zizmor gets the job's read-only token, which turns on its online audits, including a version comment that doesn't match its SHA.
 - Semgrep fetches its rule from semgrep.dev on each run, and skips test folders, as its default ignores do. A repo with no Dockerfile passes.
 - The rule passes a `FROM` with no tag at all (`FROM python`), as well as `FROM <stage>` and `FROM scratch`. For an image that ships, the `docker-build` module's hadolint refuses the missing tag (DL3006), and the rule then wants the digest. A Dockerfile no `docker-build` call builds has only the rule.
 - shellcheck reads every `*.sh` and `*.bash`, and every executable whose shebang names `sh`, `bash`, `dash` or `ksh`, outside `.git`, `node_modules` and `.terraform`. shellcheck can't read zsh, so a zsh script isn't checked. A repo with no script passes. The search is `compose.yml`'s `shellcheck` service.
+- ansible-lint runs only in a repo that has a role (a `tasks/main.yml` or `tasks/main.yaml` in any folder but `.git`, `node_modules` and `.terraform`) or an ansible-lint config file (`.ansible-lint`, or `.config/ansible-lint.yml`). Any other repo passes with nothing linted, because ansible-lint would otherwise report on its workflows and manifests. A repo with playbooks and no role adds a config file to be linted. The search is `compose.yml`'s `ansible-lint` service.
+- Where it runs, ansible-lint checks every YAML file in the repo, the workflows included, and reads the caller's own config file for the rules, `exclude_paths` and the rest.
+- ansible-lint runs with `--offline`, so it installs nothing from a `requirements.yml`. The image holds ansible-core and the `ansible.netcommon`, `ansible.posix`, `ansible.scm` and `ansible.utils` collections. A module from any other collection fails as `syntax-check[unknown-module]` until the caller lists it under `mock_modules` in its config.
 - The docs check runs lychee offline over `README.md` and every `*.md`, so it fails a broken relative link or heading anchor but never a web link, and greps every `*.md` for an em dash.
-- A finding is fixed, or silenced with its reason: an inline `# zizmor: ignore[<audit>]`, the caller's own `zizmor.yml`, a `# nosemgrep` comment, a `# shellcheck disable=SCxxxx` directive, or a `.lycheeignore` line.
-- The caller sees `<caller job> / actionlint`, `/ zizmor`, `/ semgrep`, `/ shellcheck` and `/ docs`.
+- A finding is fixed, or silenced with its reason: an inline `# zizmor: ignore[<audit>]`, the caller's own `zizmor.yml`, a `# nosemgrep` comment, a `# shellcheck disable=SCxxxx` directive, a `# noqa: <rule>` comment or the caller's own `.ansible-lint`, or a `.lycheeignore` line.
+- The caller sees `<caller job> / actionlint`, `/ zizmor`, `/ semgrep`, `/ shellcheck`, `/ ansible-lint` and `/ docs`.
 
 ### `terraform.yml`
 

@@ -30,6 +30,7 @@ Every job runs in the same pinned container a local `make` run uses. Record: [00
 | `checks.yml` | `Lint / zizmor` | The lint module: zizmor's pedantic audits, online with the job's read-only token, findings as PR annotations | Any finding: an unpinned action or a version comment that is missing or wrong, `${{ }}` inside `run:`, a checkout that keeps credentials, `pull_request_target`, broad permissions and the rest |
 | `checks.yml` | `Lint / semgrep` | The lint module: Semgrep's registry rule `dockerfile-source-not-pinned` | A Dockerfile `FROM` with a tag but no `@sha256:` digest, outside test folders |
 | `checks.yml` | `Lint / shellcheck` | The lint module: shellcheck over every script file, the `.sh` files under `actions/` | Any finding |
+| `checks.yml` | `Lint / ansible-lint` | The lint module: ansible-lint, in a repo that has Ansible. This repo has none, so it shows that the image runs and that such a repo passes | Any finding |
 | `checks.yml` | `Lint / docs` | The lint module: lychee over every relative link and heading anchor, and a grep for em dashes | A broken link or anchor, or an em dash |
 | `checks.yml` | `Terraform / fmt` | The terraform module on this repo, from this PR's copy: `terraform fmt -recursive -check`. Record: [0042](architectural-decision-records/0042-terraform-module.md) | A file `terraform fmt` would change |
 | `checks.yml` | `Terraform / validate` | The terraform module: `terraform validate` in each folder `checks.yml` lists | Invalid Terraform |
@@ -49,7 +50,7 @@ Every job runs in the same pinned container a local `make` run uses. Record: [00
 | `ci-release.yml` | `Release / Build & Push (zimmertr/yggdrasil-test)` | The same dry run building `tests/docker-build/` for `linux/amd64` and `linux/arm64`, pushing nothing | A build that fails |
 | `ci-release.yml` | `Release / Push Chart (tests/chart)` | The same dry run packaging `tests/chart/` at the version, pushing nothing | A chart that doesn't package |
 
-Branch protection requires the five `Lint /` checks, the five `Terraform /` checks, `Bats`, `PR Title` and `Release / Version`. A check joins it only after it has reported once, because a required check that never reports blocks every PR. Renaming one of these jobs means updating protection in the same PR. CodeQL's default setup scans the workflows too.
+Branch protection requires the six `Lint /` checks, the five `Terraform /` checks, `Bats`, `PR Title` and `Release / Version`. A check joins it only after it has reported once, because a required check that never reports blocks every PR. Renaming one of these jobs means updating protection in the same PR. CodeQL's default setup scans the workflows too.
 
 ## Renovate
 

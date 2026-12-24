@@ -48,6 +48,30 @@ services:
           esac
         done | tr '\n' '\0' | xargs -0 -r shellcheck
 
+  # ansible-lint, offline, so nothing is fetched from Ansible Galaxy. It lints
+  # every YAML file in the repo, so in a repo with no Ansible it would report on
+  # the workflows and manifests. It runs only when the repo has a role (a
+  # tasks/main.yml) or an ansible-lint config file, and passes otherwise. A
+  # search that errors fails. The image is the Ansible project's own, and its tag
+  # is ansible-dev-tools' version, not ansible-lint's.
+  ansible-lint:
+    image: ghcr.io/ansible/community-ansible-dev-tools:v26.11.1@sha256:27fa715288df50a6b77e498848f2dbc156c55110f7fdcc50335963d61a79c84f
+    volumes:
+      - .:/repo
+    working_dir: /repo
+    entrypoint:
+      - sh
+      - -c
+      # --exclude: the lint module checks this file out to .yggdrasil. It adds
+      # to the exclude_paths in the caller's config.
+      - |
+        found=$$(find . \( -name .git -o -name node_modules -o -name .terraform \) -prune -o -type f \( -path '*/tasks/main.yml' -o -path '*/tasks/main.yaml' -o -path './.ansible-lint*' -o -path './.config/ansible-lint*' \) -print) || exit 1
+        if [ -z "$$found" ]; then
+          echo 'No Ansible role and no ansible-lint config file: nothing to lint.'
+          exit 0
+        fi
+        ansible-lint --offline --exclude .yggdrasil
+
   # bats with git, for the tests of scripts/ and actions/.
   bats:
     build: tests/bats

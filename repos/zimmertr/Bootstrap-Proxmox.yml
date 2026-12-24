@@ -7,3 +7,5 @@ required_checks:
   - Lint / semgrep
   - Lint / shellcheck
   - Lint / docs
+  - Ansible / ansible-lint
+  - Ansible / molecule
